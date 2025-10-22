@@ -154,7 +154,114 @@ export default {
 						const URL = URLs[Math.floor(Math.random() * URLs.length)];
 						return envKey === 'URL302' ? Response.redirect(URL, 302) : fetch(new Request(URL, request));
 					}
-					return new Response(JSON.stringify(request.cf, null, 4), { status: 200 });
+					const html = `
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EdgeTunnel - 你好！</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        .greeting {
+            color: #764ba2;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        p {
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+        .info-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .info-box strong {
+            color: #667eea;
+        }
+        .link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .link:hover {
+            text-decoration: underline;
+        }
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            color: #999;
+            font-size: 0.9em;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>EdgeTunnel</h1>
+        <div class="greeting">你好！👋</div>
+        <p>欢迎使用 EdgeTunnel，这是一个基于 Cloudflare Workers 平台的 VLESS 代理服务。</p>
+        
+        <div class="info-box">
+            <p><strong>📝 如何使用：</strong></p>
+            <p>访问 <code>https://[你的Workers域名]/${userID}</code> 获取订阅链接</p>
+        </div>
+
+        <div class="info-box">
+            <p><strong>🔗 订阅格式：</strong></p>
+            <p>• 通用订阅：<code>/${userID}</code></p>
+            <p>• Base64订阅：<code>/${userID}?sub</code></p>
+            <p>• Clash订阅：<code>/${userID}?clash</code></p>
+            <p>• Singbox订阅：<code>/${userID}?sb</code></p>
+        </div>
+
+        <p>需要帮助？请访问 <a href="https://github.com/cmliu/edgetunnel" class="link" target="_blank">GitHub 项目页面</a> 查看详细文档。</p>
+
+        <div class="footer">
+            <p>EdgeTunnel - 让网络连接更自由 🚀</p>
+        </div>
+    </div>
+</body>
+</html>
+`;
+					return new Response(html, {
+						status: 200,
+						headers: {
+							'Content-Type': 'text/html; charset=utf-8'
+						}
+					});
 				case `/${fakeUserID}`:
 					const fakeConfig = await getVLESSConfig(userID, request.headers.get('Host'), sub, 'CF-Workers-SUB', RproxyIP, url);
 					return new Response(`${fakeConfig}`, { status: 200 });
